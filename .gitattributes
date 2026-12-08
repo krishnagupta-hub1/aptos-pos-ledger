@@ -1,0 +1,4 @@
+*.sh text eol=lf
+*.py text eol=lf
+MY_TASKS.md export-ignore
+SIMPLE_PLAN.md export-ignore
