@@ -214,8 +214,13 @@ def close_day(req: CloseReq):
 
 
 @app.post("/admin/rebuild")
-def do_rebuild():
-    return rebuild.rebuild()
+def do_rebuild(mode: Literal["snapshot", "full"] = "snapshot"):
+    return rebuild.rebuild(mode)
+
+
+@app.post("/admin/snapshot")
+def do_snapshot():
+    return rebuild.take_snapshot()
 
 
 @app.get("/admin/hash")
@@ -245,6 +250,7 @@ def reset():
                     + ", ".join(rebuild.READ_MODELS))
         cur.execute("UPDATE close_state SET closed_through = NULL")
         cur.execute("UPDATE clock_override SET fixed_now = NULL")
+        rebuild.drop_snapshot(cur)
     db.run_tx(tx)
     return {"reset": True}
 

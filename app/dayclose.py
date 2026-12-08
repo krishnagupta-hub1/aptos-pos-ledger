@@ -52,7 +52,12 @@ def close_due() -> dict:
         return clock.business_date(clock.now(cur))
     today = db.run_tx(read)
     through = today - timedelta(days=1)
-    return {"closed_through": through.isoformat(), "stores_closed": close_chain_through(through)}
+    closed = close_chain_through(through)
+    result = {"closed_through": through.isoformat(), "stores_closed": closed}
+    if closed and config.SNAPSHOT_ON_CLOSE:
+        from app import rebuild          # local import: rebuild depends on projector, not on us
+        result["snapshot"] = rebuild.take_snapshot()
+    return result
 
 
 class Closer(threading.Thread):

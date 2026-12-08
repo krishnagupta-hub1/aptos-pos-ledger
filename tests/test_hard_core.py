@@ -82,9 +82,10 @@ def test_any_order_duplicates_and_closes_give_reference_totals(scn):
     assert queries.summary()["consistent"]
     # 4. orphans still parked = reference orphans
     assert len(queries.parked()) == reference.orphan_returns(as_reference_events(events))
-    # 5. rebuild reproduces the live read models byte for byte
+    # 5. rebuild reproduces the live read models byte for byte, from scratch and from a snapshot
     live = rebuild.current_hash()
-    assert rebuild.rebuild()["sha256"] == live
+    assert rebuild.rebuild("full")["sha256"] == live
+    assert rebuild.rebuild("snapshot")["sha256"] == live
 
 
 # ------------------------------------------------------------------ concurrency
@@ -270,3 +271,21 @@ def test_loyalty_converges_under_random_orders():
         _threads(lambda i: send(*arr[i::5], batch_id=f"ly{trial}-{i}"), 5)
         got = {r["account_id"]: r["balance"] for r in queries.loyalty_report()}
         assert got == expected
+
+
+# ------------------------------------------------------------------ snapshots (Level 3)
+def test_snapshot_rebuild_replays_only_the_tail_and_matches_full_rebuild():
+    rng = random.Random(11)
+    first = [sale(f"p{i}", rng.randint(1, 900), store=f"S{i % 5}", at=BASE) for i in range(200)]
+    send(*first)
+    snap = rebuild.take_snapshot()
+    set_clock(datetime(2026, 12, 7, 3, 0, tzinfo=IST))
+    dayclose.close_due()                                         # closes and re-snapshots
+    tail = [sale(f"q{i}", 10, store="S1", at=BASE) for i in range(30)]          # late -> adjustments
+    tail += [ret(f"qr{i}", f"p{i}", 1, store=f"S{i % 5}", at=BASE + timedelta(days=1)) for i in range(10)]
+    send(*tail)
+    live = rebuild.current_hash()
+    fast = rebuild.rebuild("snapshot")
+    assert fast["mode"] == "snapshot" and fast["snapshot_seq"] > snap["snapshot_seq"]
+    assert fast["replayed"] == len(tail)                         # only events after the snapshot
+    assert fast["sha256"] == live == rebuild.rebuild("full")["sha256"]

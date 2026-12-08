@@ -40,12 +40,13 @@ def clean_db():
 
 
 def reset():
-    from app.rebuild import READ_MODELS
+    from app.rebuild import READ_MODELS, drop_snapshot
 
     def tx(cur):
         cur.execute("TRUNCATE events, day_close_log, applied_batches, giftcard_leases, " + ", ".join(READ_MODELS))
         cur.execute("UPDATE close_state SET closed_through = NULL")
         cur.execute("UPDATE clock_override SET fixed_now = NULL")
+        drop_snapshot(cur)
     db.run_tx(tx)
 
 

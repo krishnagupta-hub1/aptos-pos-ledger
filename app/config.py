@@ -11,3 +11,4 @@ GIFTCARD_MAX_OVERSPEND = int(os.getenv("GIFTCARD_MAX_OVERSPEND", "2000"))     # 
 GIFTCARD_MAX_LEASE_PER_STORE = int(os.getenv("GIFTCARD_MAX_LEASE_PER_STORE", "2500"))
 POOL_MAX = int(os.getenv("POOL_MAX", "20"))
 REPLICA = os.getenv("REPLICA", "local")
+SNAPSHOT_ON_CLOSE = os.getenv("SNAPSHOT_ON_CLOSE", "1") == "1"   # snapshot read models after each day close

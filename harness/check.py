@@ -206,10 +206,19 @@ def run_rebuild(led):
     print("\n== Drop and rebuild read models from the log")
     before = led.get("/admin/hash")["sha256"]
     t0 = time.perf_counter()
-    after = led.post("/admin/rebuild").json()["sha256"]
-    again = led.post("/admin/rebuild").json()["sha256"]
-    record("DoD5 rebuild gives identical SHA-256 (twice)", before == after == again,
-           f"{before[:16]}... rebuild x2 in {time.perf_counter() - t0:.0f}s")
+    full = led.post("/admin/rebuild?mode=full").json()
+    t_full = time.perf_counter() - t0
+    full2 = led.post("/admin/rebuild?mode=full").json()
+    record("DoD5 drop + full rebuild gives identical SHA-256 (twice)",
+           before == full["sha256"] == full2["sha256"],
+           f"{before[:16]}... replayed {full['replayed']} log rows in {t_full:.1f}s")
+    led.post("/admin/snapshot")
+    t0 = time.perf_counter()
+    fast = led.post("/admin/rebuild?mode=snapshot").json()
+    t_snap = time.perf_counter() - t0
+    record("L3 snapshot rebuild gives the same SHA-256, replaying only the tail",
+           fast["sha256"] == before and fast["mode"] == "snapshot",
+           f"replayed {fast['replayed']} rows in {t_snap:.2f}s vs full {t_full:.1f}s")
 
 
 def main():
