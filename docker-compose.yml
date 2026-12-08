@@ -1,0 +1,76 @@
+name: pos-ledger
+
+x-api: &api
+  build: .
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+  environment: &api-env
+    DATABASE_URL: postgresql://ledger:ledger@postgres:5432/ledger
+    STORE_TZ: Asia/Kolkata
+    TEST_MODE: "1"                    # enables /admin/clock and /admin/reset for the harness
+    CLOSER_INTERVAL_S: "5"
+    GIFTCARD_MAX_OVERSPEND: "2000"
+    GIFTCARD_MAX_LEASE_PER_STORE: "2500"
+    POOL_MAX: "20"
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ledger
+      POSTGRES_DB: ledger
+    command: ["postgres", "-c", "max_connections=200"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  api1:
+    <<: *api
+    environment:
+      <<: *api-env
+      REPLICA: api1
+
+  api2:
+    <<: *api
+    environment:
+      <<: *api-env
+      REPLICA: api2
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      api1:
+        condition: service_healthy
+      api2:
+        condition: service_healthy
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8080:80"
+
+  # Run on demand:  docker compose run --rm harness python -m harness.check
+  harness:
+    build: .
+    profiles: ["harness"]
+    depends_on:
+      nginx:
+        condition: service_started
+    environment:
+      LEDGER_URL: http://nginx
+      DATABASE_URL: postgresql://ledger:ledger@postgres:5432/ledger_test
+    command: ["python", "-m", "harness.check", "--quick"]
+
+volumes:
+  pgdata:
