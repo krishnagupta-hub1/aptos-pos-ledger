@@ -2,82 +2,82 @@ Generating 100000 events for 300 stores (seed 42)...
 
 == Ingest 100000 deliveries in 96970 batches (89285 unique) while querying /totals at 50 req/s
    1029/96970 batches, 3s
-   2134/96970 batches, 5s
-   3292/96970 batches, 8s
-   4487/96970 batches, 11s
-   5754/96970 batches, 15s
-   7072/96970 batches, 18s
-   8372/96970 batches, 21s
-   9775/96970 batches, 25s
-   11144/96970 batches, 29s
-   12515/96970 batches, 33s
-   13918/96970 batches, 37s
-   15323/96970 batches, 42s
-   16662/96970 batches, 46s
-   18027/96970 batches, 49s
-   19400/96970 batches, 55s
-   20804/96970 batches, 60s
-   22182/96970 batches, 64s
-   23586/96970 batches, 68s
-   24909/96970 batches, 72s
-   26273/96970 batches, 76s
-   27716/96970 batches, 79s
-   29095/96970 batches, 83s
-   30490/96970 batches, 87s
-   31919/96970 batches, 96s
-   33367/96970 batches, 104s
-   34765/96970 batches, 108s
-   36214/96970 batches, 114s
-   37544/96970 batches, 118s
-   38915/96970 batches, 121s
-   40289/96970 batches, 124s
-   41676/96970 batches, 128s
-   43060/96970 batches, 132s
-   44387/96970 batches, 136s
-   45764/96970 batches, 141s
-   47131/96970 batches, 145s
-   48532/96970 batches, 149s
-   50003/96970 batches, 152s
-   51376/96970 batches, 157s
-   52819/96970 batches, 162s
-   54168/96970 batches, 165s
-   55602/96970 batches, 169s
-   57101/96970 batches, 174s
-   58494/96970 batches, 178s
-   59855/96970 batches, 182s
-   61242/96970 batches, 187s
-   62705/96970 batches, 192s
-   64120/96970 batches, 197s
-   65498/96970 batches, 200s
-   66896/96970 batches, 206s
-   68368/96970 batches, 210s
-   69783/96970 batches, 214s
-   71253/96970 batches, 218s
-   72715/96970 batches, 221s
-   74163/96970 batches, 225s
-   75577/96970 batches, 230s
-   77010/96970 batches, 236s
-   78390/96970 batches, 240s
-   79853/96970 batches, 244s
-   81228/96970 batches, 250s
-   82623/96970 batches, 254s
-   84011/96970 batches, 258s
-   85398/96970 batches, 263s
-   86843/96970 batches, 267s
-   88240/96970 batches, 271s
-   89702/96970 batches, 274s
-   91135/96970 batches, 278s
-   92618/96970 batches, 282s
-   94064/96970 batches, 285s
-   94766/96970 batches, 288s
-   95006/96970 batches, 288s
-   95538/96970 batches, 290s
-   96067/96970 batches, 291s
-   96510/96970 batches, 293s
-   ingest took 294s; 5901 reads, p95 93 ms; client retries 2597
+   2134/96970 batches, 7s
+   3292/96970 batches, 12s
+   4487/96970 batches, 16s
+   5754/96970 batches, 19s
+   7072/96970 batches, 22s
+   8372/96970 batches, 27s
+   9775/96970 batches, 31s
+   11144/96970 batches, 37s
+   12515/96970 batches, 43s
+   13918/96970 batches, 48s
+   15323/96970 batches, 52s
+   16662/96970 batches, 58s
+   18027/96970 batches, 63s
+   19400/96970 batches, 67s
+   20804/96970 batches, 71s
+   22182/96970 batches, 75s
+   23586/96970 batches, 79s
+   24909/96970 batches, 84s
+   26273/96970 batches, 89s
+   27716/96970 batches, 93s
+   29095/96970 batches, 98s
+   30490/96970 batches, 103s
+   31919/96970 batches, 108s
+   33367/96970 batches, 114s
+   34765/96970 batches, 122s
+   36214/96970 batches, 133s
+   37544/96970 batches, 140s
+   38915/96970 batches, 145s
+   40289/96970 batches, 149s
+   41676/96970 batches, 154s
+   43060/96970 batches, 160s
+   44387/96970 batches, 164s
+   45764/96970 batches, 171s
+   47131/96970 batches, 176s
+   48532/96970 batches, 181s
+   50003/96970 batches, 188s
+   51376/96970 batches, 192s
+   52819/96970 batches, 199s
+   54168/96970 batches, 204s
+   55602/96970 batches, 208s
+   57101/96970 batches, 214s
+   58494/96970 batches, 219s
+   59855/96970 batches, 224s
+   61242/96970 batches, 231s
+   62705/96970 batches, 238s
+   64120/96970 batches, 244s
+   65498/96970 batches, 250s
+   66896/96970 batches, 257s
+   68368/96970 batches, 263s
+   69783/96970 batches, 270s
+   71253/96970 batches, 275s
+   72715/96970 batches, 279s
+   74163/96970 batches, 284s
+   75577/96970 batches, 289s
+   77010/96970 batches, 294s
+   78390/96970 batches, 298s
+   79853/96970 batches, 303s
+   81228/96970 batches, 309s
+   82623/96970 batches, 315s
+   84011/96970 batches, 320s
+   85398/96970 batches, 326s
+   86843/96970 batches, 333s
+   88240/96970 batches, 339s
+   89702/96970 batches, 346s
+   91135/96970 batches, 352s
+   92618/96970 batches, 357s
+   94064/96970 batches, 363s
+   94766/96970 batches, 367s
+   95006/96970 batches, 368s
+   95538/96970 batches, 371s
+   96067/96970 batches, 374s
+   96510/96970 batches, 376s
+   ingest took 379s; 17330 reads (46/s), p95 137 ms; client retries 3495
   [PASS] DoD1 every store-day total matches reference checksum  1131 store-days, ref=a05abdbb21d6 app=a05abdbb21d6
-  [PASS] DoD2 no query saw a partly applied batch  5901 queries during ingest, 0 inconsistent
-  [PASS] DoD3 closed days unchanged; late events only as adjustments  1617 closed store-days checked, 899 have linked adjustments
+  [PASS] DoD2 no query saw a partly applied batch  17330 queries during ingest, 0 inconsistent
+  [PASS] DoD3 closed days unchanged; late events only as adjustments  1534 closed store-days checked, 899 have linked adjustments
   [PASS] Orphan returns resolved (only never-arriving sales stay parked)  parked=207
   [PASS] L3 loyalty balances converge; every negative balance flagged  400 accounts, 47 negative
 
@@ -86,7 +86,8 @@ Generating 100000 events for 300 stores (seed 42)...
   [PASS] Online redemption exact (2 x 2000 on 3000)  codes=[200, 409] balance=1000
 
 == Drop and rebuild read models from the log
-  [PASS] DoD5 rebuild gives identical SHA-256 (twice)  c96ca41e2cd6a307... rebuild x2 in 80s
+  [PASS] DoD5 drop + full rebuild gives identical SHA-256 (twice)  faf8844c0867975d... replayed 89394 log rows in 42.7s
+  [PASS] L3 snapshot rebuild gives the same SHA-256, replaying only the tail  replayed 0 rows in 0.30s vs full 42.7s
 
 == Summary
   PASS  DoD1 every store-day total matches reference checksum
@@ -96,6 +97,7 @@ Generating 100000 events for 300 stores (seed 42)...
   PASS  L3 loyalty balances converge; every negative balance flagged
   PASS  DoD4 offline overspend per card <= limit, every overspend flagged
   PASS  Online redemption exact (2 x 2000 on 3000)
-  PASS  DoD5 rebuild gives identical SHA-256 (twice)
+  PASS  DoD5 drop + full rebuild gives identical SHA-256 (twice)
+  PASS  L3 snapshot rebuild gives the same SHA-256, replaying only the tail
 
 ALL PASS

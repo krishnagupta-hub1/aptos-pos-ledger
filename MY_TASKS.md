@@ -1,78 +1,60 @@
 # Krishna's task list — when to step in
 
 Goal: submit `KrishnaGupta_P2.zip` by **11:00 on Wed 9 Dec** (hard deadline 12:00).
-Claude builds the app overnight. You step in at the times below. Each slot says what to do and why it earns marks.
+
+**Status (Tue 19:35):** the build is finished early. Levels 1–3 are complete; 20 tests and the full
+100k-event harness pass with a replica killed by kill -9. What's left is your part.
 
 ---
 
-## Tonight
+## ☐ 1. Push the commits to GitHub (10 min, any time tonight)
+Download the latest `aptos-pos-ledger-cpN.bundle`, then:
+```
+# first time only
+git clone aptos-pos-ledger-cpN.bundle aptos-pos-ledger
+cd aptos-pos-ledger
+git remote set-url origin https://github.com/krishnagupta-hub1/aptos-pos-ledger.git
+git push -u origin main
 
-### ☐ 18:45–19:00 · Repo access (5 min)
-- Approve the GitHub access request when it pops up, so Claude can push commits.
-- If access fails: Claude will send a zip at each checkpoint, and you push it yourself.
-- **Why:** commits at least every 2 h are required evidence.
+# if you already cloned an earlier bundle: put the new bundle inside the folder, then
+git pull aptos-pos-ledger-cpN.bundle main
+git push
+```
 
-### ☐ 19:00–19:30 · Set up your machine (30 min)
-- Install **Docker Desktop** (if you don't have it) and start it.
-- Install **Git** and **Python 3.12**.
-- `git clone https://github.com/krishnagupta-hub1/aptos-pos-ledger.git`
-- **Why:** the panel runs `docker compose up`, and you must have seen it work yourself.
+## ☐ 2. Run it with Docker on your laptop (30 min, tonight or by 08:00)
+Install Docker Desktop and start it. Then, inside the `aptos-pos-ledger` folder:
+```
+docker compose up --build -d
+docker compose run --rm harness pytest -q                        # expect: 20 passed
+docker compose run --rm harness python -m harness.check --quick  # expect: ALL PASS (~1 min)
+docker compose run --rm harness python -m harness.check          # full 100k run, ~8 min, ALL PASS
+```
+Chaos rehearsal: start the full check, and in a **second terminal** run `./harness/chaos.sh`
+(on Windows use Git Bash, or just run `docker compose kill -s SIGKILL api1`, wait 20 s, then
+`docker compose start api1`). It must still say ALL PASS.
+**Send Claude the output if anything says FAIL or an error appears.**
 
-### ☐ 19:30–20:15 · Read PLAN.md and decide two settings (45 min)
-- Read sections 2, 5 and 6 of PLAN.md slowly.
-- Decide, or accept the defaults:
-  - Gift-card max offline overspend per card (default **2,000 minor units = ₹20/$20**).
-  - Loyalty negative-balance policy (default: allow it, flag it, block burns until positive).
-- Tell Claude in chat if you change either.
-- **Why:** "choices made on purpose" is graded under Architecture (25 pts).
+## ☐ 3. Write docs/DESIGN.md in your own words (90 min, morning)
+- Read `docs/DESIGN_NOTES.md`. Write `docs/DESIGN.md` yourself, 1–2 pages, same headings.
+- The rules require the doc to be your own reasoning, so don't copy-paste.
+- Commit it yourself: `git add docs/DESIGN.md && git commit -m "Design doc" && git push`
 
-### ☐ ~21:00 · Checkpoint 1 (5 min)
-- Check GitHub: commit #2 is visible.
+## ☐ 4. Learn the code (60 min, morning)
+- Use `INTERVIEW_PREP.md` (sent separately): reading order + likely panel questions.
+- Ask Claude: "quiz me on my P2 solution".
 
-### ☐ ~23:00 · Checkpoint 2 — Level 1 smoke test (20 min)
-- `git pull` → `docker compose up --build`
-- In a second terminal: `docker compose run --rm harness python check.py --quick`
-- Send Claude a screenshot or paste of the output (PASS/FAIL lines).
-- **Why:** catches Docker problems on *your* machine early, not at 10 am.
+## ☐ 5. Package + test the zip (20 min, by 10:30)
+```
+git pull   # if anything changed
+git archive --format=zip --prefix=KrishnaGupta_P2/ -o ../KrishnaGupta_P2.zip HEAD
+```
+`git archive` gives a clean zip with one project folder and no junk. Then unzip it somewhere new,
+`cd KrishnaGupta_P2`, and run `docker compose up --build` and `docker compose run --rm harness python -m harness.check --quick`.
 
-### ☐ 23:30 · Sleep 😴
-- Claude keeps building and pushing (commits around 01:00, 03:00, 05:00).
-
----
-
-## Tomorrow morning
-
-### ☐ 07:00–07:45 · Full harness run (45 min)
-- `git pull` → `docker compose down -v` → `docker compose up --build`
-- `docker compose run --rm harness python check.py` (the full 100k-event run, about 5–10 min)
-- `docker compose run --rm harness python check.py --chaos` (kills one replica mid-run)
-- Paste the results to Claude. Everything must show **PASS**.
-- **Why:** a broken invariant in the live run = automatic fail. This is your rehearsal.
-
-### ☐ 07:45–09:15 · Rewrite the design doc in your own words (90 min)
-- Open `docs/DESIGN_NOTES.md` (Claude's draft notes) and write `docs/DESIGN.md` **yourself**.
-- Keep it to 1–2 pages: assumptions, component diagram, data model, consistency, failure modes, left out.
-- Commit and push it yourself (the commit should be yours).
-- **Why:** rules say the doc must be your reasoning; 25 pts plus the interview depend on it.
-
-### ☐ 09:15–10:15 · Learn the code (60 min)
-- Read in this order: `app/ingest.py` → `app/projector.py` → `app/dayclose.py` → `app/giftcards.py` → `app/loyalty.py` → `app/rebuild.py`.
-- Ask Claude: *"quiz me with 15 interview questions on my P2 solution"*.
-- **Why:** the panel will ask you to explain lines; "must be able to explain every line".
-
-### ☐ 10:15–10:45 · Package and test the zip (30 min)
-- `git pull`, then make a final commit if anything changed.
-- Zip the project folder → **`KrishnaGupta_P2.zip`** (one folder inside; leave out `.venv` and `__pycache__`).
-- Unzip it into a fresh folder → `docker compose up --build` → `check.py --quick` → PASS.
-
-### ☐ 10:45–11:00 · Submit
-- Email `KrishnaGupta_P2.zip` to **hr.india@aptos.com** (mention name and problem P2), **or**
-- Upload it to Google Drive → share with download access to **ritu.poddar@aptos.com** and **nishmita.satish@aptos.com**, then reply to the HR email with the link.
-- Include the GitHub repo link in the email (commit history is evidence). Make sure the repo is public, or add the reviewers.
-
----
-
-## If something goes wrong
-- Docker won't start → tell Claude the exact error.
-- A FAIL in check.py → paste the full output; don't edit code blindly.
-- Running out of time → submit what passes Level 1 + Level 2 by 11:30; don't miss 12:00.
+## ☐ 6. Submit (by 11:00)
+- Make the GitHub repo **public** (Settings → General → Danger Zone → Change visibility), or
+  add the reviewers.
+- Email `KrishnaGupta_P2.zip` to **hr.india@aptos.com**, or upload it to Google Drive and share with download
+  access to **ritu.poddar@aptos.com** and **nishmita.satish@aptos.com**.
+- In the email: your name, "Problem 2 – Offline-first POS ledger", the GitHub link, and one line:
+  "docker compose up, then docker compose run --rm harness python -m harness.check".

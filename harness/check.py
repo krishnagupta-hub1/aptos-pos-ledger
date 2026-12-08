@@ -213,12 +213,17 @@ def run_rebuild(led):
            before == full["sha256"] == full2["sha256"],
            f"{before[:16]}... replayed {full['replayed']} log rows in {t_full:.1f}s")
     led.post("/admin/snapshot")
+    tail = [{"event_id": f"tail-{i}", "type": "sale", "store_id": f"S{i % 30:03d}", "amount": 100 + i,
+             "occurred_at": (START + timedelta(hours=20)).isoformat()} for i in range(1000)]
+    for k in range(0, len(tail), 100):                   # new events after the snapshot
+        led.post("/events/batch", {"batch_id": f"tail-{k}", "events": tail[k:k + 100]})
+    live = led.get("/admin/hash")["sha256"]
     t0 = time.perf_counter()
     fast = led.post("/admin/rebuild?mode=snapshot").json()
     t_snap = time.perf_counter() - t0
-    record("L3 snapshot rebuild gives the same SHA-256, replaying only the tail",
-           fast["sha256"] == before and fast["mode"] == "snapshot",
-           f"replayed {fast['replayed']} rows in {t_snap:.2f}s vs full {t_full:.1f}s")
+    record("L3 snapshot rebuild = live SHA-256, replaying only events after the snapshot",
+           fast["sha256"] == live and fast["mode"] == "snapshot" and fast["replayed"] == len(tail),
+           f"replayed {fast['replayed']} rows in {t_snap:.2f}s vs full {t_full:.1f}s for {full['replayed']}")
 
 
 def main():
