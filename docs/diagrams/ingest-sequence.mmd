@@ -1,0 +1,32 @@
+sequenceDiagram
+    autonumber
+    participant T as POS terminal
+    participant N as nginx
+    participant A as API replica (api1 or api2)
+    participant P as PostgreSQL
+    participant C as Day closer (leader replica)
+
+    T->>N: POST /events/batch {batch_id, events[]}
+    N->>A: forward (round-robin)
+    A->>P: BEGIN
+    A->>P: pg_advisory_xact_lock_shared(close lock)
+    Note over A,P: day close holds this lock EXCLUSIVE,<br/>so an event is either before a close or after it, never half
+    A->>P: pg_advisory_xact_lock(store) for each store, sorted
+    loop each event in the batch
+        A->>P: INSERT INTO events ... ON CONFLICT (event_id) DO NOTHING RETURNING seq
+        alt new event (row returned)
+            A->>P: project: store_days / sales / parked / adjustments / giftcards / loyalty
+            Note over A,P: day already closed? book an adjustment into booked_date<br/>sale not here yet? park the return or void
+        else duplicate (no row)
+            A-->>A: skip, no effect
+        end
+    end
+    A->>P: INSERT applied_batches(batch_id, new_events, net_delta)
+    A->>P: COMMIT
+    A-->>N: 200 {accepted, duplicates}
+    N-->>T: 200
+    Note over T,A: replica killed before COMMIT: Postgres rolls back,<br/>nginx or the terminal retries, unique event_id makes the retry safe
+
+    C->>P: BEGIN, pg_advisory_xact_lock(close lock) EXCLUSIVE
+    C->>P: freeze every store through D, append day_close_log('*', D)
+    C->>P: COMMIT, then snapshot read models

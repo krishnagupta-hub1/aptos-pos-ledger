@@ -1,0 +1,60 @@
+digraph G {
+  graph [rankdir=TB, compound=true, fontname="Inter", fontsize=14, pad=0.35, nodesep=0.45, ranksep=0.55,
+         bgcolor="white", label="Offline-first POS ledger — component diagram\n ", labelloc=t, fontcolor="#111827"];
+  node  [fontname="Inter", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#475569", penwidth=1.2];
+  edge  [fontname="Inter", fontsize=10, color="#64748b", fontcolor="#334155", penwidth=1.2];
+
+  subgraph cluster_clients {
+    label="Clients"; style="rounded,dashed"; color="#94a3b8"; fontcolor="#475569";
+    terms   [label="«actor»\nPOS terminals\n2,400 · buffer offline ≤ 6 h", fillcolor="#f1f5f9"];
+    harness [label="«test harness»\ngenerator · reference checker\n50 req/s readers · chaos (kill -9)", fillcolor="#f1f5f9"];
+  }
+
+  nginx [label="«load balancer»  nginx\nround-robin · retries a failed POST on the other replica (safe: writes are idempotent)",
+         fillcolor="#eef2ff", color="#6366f1"];
+
+  api_html [shape=plain, label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#93c5fd">
+      <TR><TD BGCOLOR="#dbeafe" COLSPAN="3"><B>«component» FastAPI replica</B>  (api1 and api2 are identical and share no state)</TD></TR>
+      <TR><TD BGCOLOR="#eff6ff">main.py<BR/><FONT POINT-SIZE="9">validation · routes</FONT></TD>
+          <TD BGCOLOR="#eff6ff">ingest.py<BR/><FONT POINT-SIZE="9">one batch = one transaction</FONT></TD>
+          <TD BGCOLOR="#eff6ff">projector.py<BR/><FONT POINT-SIZE="9">apply one new event</FONT></TD></TR>
+      <TR><TD BGCOLOR="#eff6ff">dayclose.py<BR/><FONT POINT-SIZE="9">02:00 loop · leader via advisory lock</FONT></TD>
+          <TD BGCOLOR="#eff6ff">giftcards.py · loyalty.py<BR/><FONT POINT-SIZE="9">leases · online redeem · PN-counter</FONT></TD>
+          <TD BGCOLOR="#eff6ff">rebuild.py · queries.py<BR/><FONT POINT-SIZE="9">replay · snapshot · hash · reads</FONT></TD></TR>
+    </TABLE>>];
+
+  subgraph cluster_db {
+    label="PostgreSQL 16 — source of truth and the only coordination point"; style="rounded"; color="#16a34a";
+    fontcolor="#15803d"; bgcolor="#f7fdf9";
+    locks [label="«coordination»  advisory locks\nchain close lock: ingest SHARED · day close EXCLUSIVE\nper-store locks taken in sorted order",
+           fillcolor="#fefce8", color="#ca8a04"];
+    subgraph cluster_log {
+      label="Event log (append-only, source of truth)"; style="rounded,filled"; fillcolor="#dcfce7"; color="#86efac";
+      events [label="events\nevent_id PK · seq · booked_date"];
+      dcl    [label="day_close_log"];
+      ab     [label="applied_batches"];
+    }
+    subgraph cluster_rm {
+      label="Read models (rebuildable from the log)"; style="rounded,filled"; fillcolor="#f0fdf4"; color="#bbf7d0";
+      sd  [label="store_days\nadjustments"];
+      sp  [label="sales\nparked"];
+      gc  [label="giftcards\ngiftcard_flags"];
+      loy [label="loyalty_counters\nloyalty_flags"];
+    }
+    subgraph cluster_other {
+      label="Operational"; style="rounded,filled"; fillcolor="#f8fafc"; color="#cbd5e1";
+      ops  [label="giftcard_leases\nclock_override"];
+      snap [label="snapshot tables\n(read models at seq S)"];
+    }
+  }
+
+  terms -> nginx [label=" POST /events/batch"];
+  harness -> nginx [label=" ingest · reads · admin"];
+  nginx -> api_html [label=" HTTP"];
+  api_html -> locks  [label=" acquire", style=dashed];
+  api_html -> events [lhead=cluster_log, label=" INSERT … ON CONFLICT DO NOTHING"];
+  api_html -> sd     [lhead=cluster_rm,  label=" project new events\n read in REPEATABLE READ"];
+  api_html -> snap   [lhead=cluster_other, label=" leases · snapshots"];
+  events -> sd [ltail=cluster_log, lhead=cluster_rm, label=" replay by seq\n (rebuild)", style=dashed, color="#16a34a", fontcolor="#15803d"];
+}
