@@ -21,7 +21,7 @@ docker compose up --build            # postgres + api1 + api2 + nginx on http://
 - Health: http://localhost:8080/health · Metrics: http://localhost:8080/metrics
 - Responses carry an `X-Replica` header showing which replica answered.
 
-### Run the tests (20 tests, about 20 s)
+### Run the tests (25 tests, about 30 s)
 ```bash
 docker compose run --rm harness pytest -q
 ```
