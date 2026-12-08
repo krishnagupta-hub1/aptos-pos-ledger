@@ -26,9 +26,17 @@ jobs:
       - run: pip install -r requirements.txt
       - run: pytest -q
 
-  image:
+  end-to-end:
     runs-on: ubuntu-latest
     needs: test
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose build
+      - name: Start postgres + 2 replicas + nginx
+        run: docker compose up --build -d --wait
+      - name: Quick harness (Definition of Done, PASS/FAIL)
+        run: docker compose run --rm harness python -m harness.check --quick
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail=200
+      - run: docker compose down -v
+        if: always()
