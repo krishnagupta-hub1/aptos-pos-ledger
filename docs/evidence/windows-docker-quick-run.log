@@ -1,0 +1,72 @@
+# Windows 11 + Docker Desktop 29.6 (WSL2), fresh clone, 9 Dec 2026
+# Build output trimmed; container status, test and harness output are verbatim.
+
+C:\Users\Krishna Gupta\Downloads\aptos-pos-ledger>docker compose up --build -d
+[+] up 32/32
+ ✔ Image postgres:16-alpine        Pulled                                                                                       33.0s
+ ✔ Image nginx:1.27-alpine         Pulled                                                                                       17.4s
+ ✔ Image pos-ledger-api2           Built                                                                                        34.5s
+ ✔ Image pos-ledger-api1           Built                                                                                        34.5s
+ ✔ Network pos-ledger_default      Created                                                                                       0.0s
+ ✔ Volume pos-ledger_pgdata        Created                                                                                       0.0s
+ ✔ Container pos-ledger-postgres-1 Healthy                                                                                       5.5s
+ ✔ Container pos-ledger-api1-1     Healthy                                                                                      11.2s
+ ✔ Container pos-ledger-api2-1     Healthy                                                                                      11.2s
+ ✔ Container pos-ledger-nginx-1    Started                                                                                      11.7s
+
+C:\Users\Krishna Gupta\Downloads\aptos-pos-ledger>docker compose run --rm harness pytest -q
+....................                                                                                                          [100%]
+20 passed in 86.06s (0:01:26)
+
+C:\Users\Krishna Gupta\Downloads\aptos-pos-ledger>docker compose run --rm harness python -m harness.check --quick
+Generating 10000 events for 30 stores (seed 42)...
+
+== Ingest 10000 deliveries in 9594 batches (8928 unique) while querying /totals at 50 req/s
+   596/9594 batches, 3s
+   1110/9594 batches, 5s
+   1522/9594 batches, 7s
+   2044/9594 batches, 9s
+   2600/9594 batches, 11s
+   3028/9594 batches, 13s
+   3568/9594 batches, 15s
+   4122/9594 batches, 17s
+   4553/9594 batches, 19s
+   5058/9594 batches, 21s
+   5587/9594 batches, 24s
+   6005/9594 batches, 26s
+   6573/9594 batches, 29s
+   7133/9594 batches, 32s
+   7592/9594 batches, 35s
+   8026/9594 batches, 37s
+   8585/9594 batches, 40s
+   9024/9594 batches, 42s
+   9501/9594 batches, 45s
+   ingest took 46s; 2298 reads (50/s), p95 84 ms; client retries 0
+  [PASS] DoD1 every store-day total matches reference checksum  112 store-days, ref=79b3970c057b app=79b3970c057b
+  [PASS] DoD2 no query saw a partly applied batch  2298 queries during ingest, 0 inconsistent
+  [PASS] DoD3 closed days unchanged; late events only as adjustments  180 closed store-days checked, 91 have linked adjustments
+  [PASS] Orphan returns resolved (only never-arriving sales stay parked)  parked=17
+  [PASS] L3 loyalty balances converge; every negative balance flagged  361 accounts, 113 negative
+
+== Gift cards: 40 cards redeemed at once at 2-5 offline stores
+  [PASS] DoD4 offline overspend per card <= limit, every overspend flagged  20 cards overspent, worst 1983 (limit 2000)
+  [PASS] Online redemption exact (2 x 2000 on 3000)  codes=[409, 200] balance=1000
+
+== Drop and rebuild read models from the log
+  [PASS] DoD5 drop + full rebuild gives identical SHA-256 (twice)  28a978550e4a194d... replayed 9037 log rows in 6.5s
+  [PASS] L3 snapshot rebuild = live SHA-256, replaying only events after the snapshot  replayed 1000 rows in 0.87s vs full 6.5s for 9037
+
+== Summary
+  PASS  DoD1 every store-day total matches reference checksum
+  PASS  DoD2 no query saw a partly applied batch
+  PASS  DoD3 closed days unchanged; late events only as adjustments
+  PASS  Orphan returns resolved (only never-arriving sales stay parked)
+  PASS  L3 loyalty balances converge; every negative balance flagged
+  PASS  DoD4 offline overspend per card <= limit, every overspend flagged
+  PASS  Online redemption exact (2 x 2000 on 3000)
+  PASS  DoD5 drop + full rebuild gives identical SHA-256 (twice)
+  PASS  L3 snapshot rebuild = live SHA-256, replaying only events after the snapshot
+
+ALL PASS
+
+C:\Users\Krishna Gupta\Downloads\aptos-pos-ledger>

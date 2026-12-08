@@ -39,7 +39,9 @@ In a second terminal, while the full harness is running:
 ```
 nginx retries the in-flight POST on the other replica and the harness client retries on errors.
 Both are safe because every write is idempotent. The checker must still print `ALL PASS`.
-The evidence from our own run is in [`docs/evidence/full-100k-run-with-kill9.log`](docs/evidence/full-100k-run-with-kill9.log).
+Evidence: [`docs/evidence/full-100k-run-with-kill9.log`](docs/evidence/full-100k-run-with-kill9.log) (full run, replica
+killed mid-run) and [`docs/evidence/windows-docker-quick-run.log`](docs/evidence/windows-docker-quick-run.log)
+(fresh clone on Windows + Docker Desktop: `docker compose up`, tests, quick harness).
 
 ### Without Docker
 ```bash
